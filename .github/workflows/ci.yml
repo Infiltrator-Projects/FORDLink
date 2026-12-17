@@ -70,7 +70,7 @@ jobs:
           git submodule foreach --recursive 'mkdir -p "$ARCHIVE_ROOT/$displaypath"; git archive HEAD | tar -x -C "$ARCHIVE_ROOT/$displaypath"'
           (cd "$source_root" && zip -qry "$out/FORDLink-$version-source.zip" "FORDLink-$version")
           unzip -tq "$out/FORDLink-$version-source.zip"
-          
+
           printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT-core"
           (cd "$out" && sha256sum FORDLink-* > SHA256SUMS-core)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -80,6 +80,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   linux-gui:
     name: Linux GTK4 GUI
     runs-on: [self-hosted, Linux, X64, linux-native]
@@ -224,7 +225,7 @@ jobs:
           test "$(dpkg-deb -f "${packages[0]}" Package)" = fordlink
           test "$(dpkg-deb -f "${packages[0]}" Version)" = "$version"
           install -m 0644 "${packages[0]}" "$out/FORDLink-$version-linux-amd64.deb"
-          
+
           printf '%s\n' "$GITHUB_SHA" > "$out/SOURCE_COMMIT-linux"
           (cd "$out" && sha256sum FORDLink-* > SHA256SUMS-linux)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -234,9 +235,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   windows-gui:
     name: Windows Discover GUI
-    runs-on: windows-2022
+    runs-on: [self-hosted, Windows, X64, leviathan]
     timeout-minutes: 20
     defaults:
       run:
@@ -276,6 +278,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+    if: ${{ ((github.event_name != 'pull_request' && github.event_name != 'pull_request_target') || github.event.pull_request.head.repo.full_name == github.repository) }}
   iphone-gui:
     name: iPhone SwiftUI GUI
     runs-on: macos-latest
